@@ -41,3 +41,11 @@ Instala com `npm ci`, lança com `npm run dev` e verifica com `npm run build` e 
 Após o merge de qualquer mudança no motor ou no build, abre o site publicado, converte o PDF de exemplo para texto e confirma que o resultado descarrega. No separador de rede do Chromium, verifica que o pedido `pdf.worker.min-*.js` responde `200` com `Content-Type: application/javascript` ou `text/javascript` e confirma que a consola não mostra erros. Mantém a extensão `.js` do worker no Vite para a tabela MIME do nginx. Faz esta verificação também em produção porque o Vite Preview serve `.mjs` com o MIME correcto.
 
 A mesma verificação pode correr com `VERSA_DEPLOYMENT_URL=https://versa.danielpro.dev npm test -- tests/deployment.spec.ts`.
+
+## Handoff: contrato de acessibilidade do shell SPA (`claude/spa-a11y-shell`)
+
+- O `index.html` estático continua a ser um shell (`<div id="app">`), mas agora o `<noscript>` traz `header`, `main`, `h1` e links, em PT com a frase em inglês. A app, depois de renderizar (`src/main.ts`), já tinha um único `h1`, `banner`/`main`/`contentinfo`, `nav` com nome, skip link e controlos com nome; passou a estar coberta por testes.
+- `tests/a11y-shell.spec.ts` fixa o contrato: noscript, um `h1`, landmarks, sem controlos sem nome, hierarquia de títulos, axe (WCAG 2.2 AA + best-practice, claro e escuro), foco visível ao tabular, fluxo de converter só com teclado (skip link → escolher → converter → descarregar), interruptores de tema/idioma e layout a 390px (sem scroll horizontal, alvos ≥ 24px).
+- Correcções de CSS: `.text-link` e `.hero-bottom a` com `min-height:32px` (alvos de toque a 390px). Motores de conversão intocados.
+- Conhecido, fora deste âmbito: `tests/editor.spec.ts › fills AcroForm fields and extracts selected pages` falha também em `main` (nome do ficheiro extraído sai `download`).
+- Correr: `npm ci && npm run build && CHROMIUM_PATH=<chromium> npm test` (ou só `npx playwright test tests/a11y-shell.spec.ts`). Faz commit do `dist/` gerado.
