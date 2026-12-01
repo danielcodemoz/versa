@@ -1,0 +1,25 @@
+import { expect, test } from '@playwright/test'
+import { rewriteFriendlyRequest } from '../tools/friendly-routes'
+
+test('only exact public routes are internally mapped; query and desktop/assets remain unchanged', () => {
+  expect(rewriteFriendlyRequest('/editor?lang=en')).toBe('/editor.html?lang=en')
+  expect(rewriteFriendlyRequest('/windows')).toBe('/windows.html')
+  expect(rewriteFriendlyRequest('/pro')).toBe('/pro.html')
+  for (const path of ['/editor.html', '/windows.html', '/pro.html', '/desktop.html?desktop=main', '/desktop-editor.html', '/assets/file.js', '/editor/unknown']) {
+    expect(rewriteFriendlyRequest(path)).toBe(path)
+  }
+})
+
+test('public navigation and direct deep links work with clean URLs, old entry points still load', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('a.nav-editor')).toHaveAttribute('href', '/editor')
+  await expect(page.locator('a[href="/pro"]')).toBeVisible()
+  await expect(page.locator('a[href="/windows"]')).toBeVisible()
+  for (const [route, title] of [['editor', /Versa.*Editar PDF/], ['pro', /Versa Pro/], ['windows', /Versa para Windows/]] as const) {
+    for (const suffix of ['', '.html']) {
+      await page.goto('/' + route + suffix)
+      await expect(page).toHaveTitle(title)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://versa.danielpro.dev/' + route)
+    }
+  }
+})
