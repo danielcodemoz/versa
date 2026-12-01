@@ -1,6 +1,7 @@
 import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { defineConfig } from 'vite'
+import { rewriteFriendlyRequest } from './tools/friendly-routes'
 
 export default defineConfig({
   worker: { format: 'es' },
@@ -17,6 +18,20 @@ export default defineConfig({
     },
   },
   plugins: [{
+    name: 'friendly-public-routes',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url) req.url = rewriteFriendlyRequest(req.url)
+        next()
+      })
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url) req.url = rewriteFriendlyRequest(req.url)
+        next()
+      })
+    },
+  }, {
     name: 'versa-brand',
     enforce: 'pre',
     transform(code, id) {
