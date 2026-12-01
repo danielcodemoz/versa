@@ -218,7 +218,7 @@ export function mountWheel(root: HTMLElement, getLanguage: () => Language) {
   suggestion.addEventListener('click', event => {
     const button = (event.target as Element).closest('button')
     if (button?.hasAttribute('data-suggest')) runSuggestion()
-    else if (button?.hasAttribute('data-edit') && files[0]) void handOff(files[0]).then(() => { location.href = '/editor.html#abrir' })
+    else if (button?.hasAttribute('data-edit') && files[0]) void handOff(files[0]).then(() => { location.href = '/editor#abrir' })
   })
 
   const clearResult = () => {
