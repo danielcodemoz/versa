@@ -1,0 +1,5 @@
+# Friendly public web URLs
+
+Live GETs on 1 December 2026 confirmed the existing server already maps `/editor`, `/windows` and `/pro` to the corresponding public pages (200 with correct page titles). Public navigation, the dropped-PDF editor handoff and canonical URLs use those aliases. The physical HTML entries, legacy links, Tauri desktop mode (`/desktop.html?desktop=main`, `/desktop-editor.html`), downloads, assets, workers and conversion/API paths remain unchanged. The Vite dev and preview servers map only the three exact routes (query preserved) to mirror production.
+
+**Verified before publication (1 Dec 2026):** locked dependencies installed in an isolated cloud checkout, TypeScript and Vite build passed and regenerated `dist/` is included. Playwright/Chromium 158: 98 tests passed, 4 public deployment tests intentionally skipped. Alias and legacy navigation preserve query strings, and a dropped PDF opens in `/editor` with the file handed over locally. Verify public routes, old routes and downloads after deployment. No server routing change is required for the three verified aliases.

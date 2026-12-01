@@ -35,7 +35,7 @@ app.innerHTML = `
       <nav aria-label="Versa">
         <a href="#categorias">${label('categories')}</a>
         <a href="#escolas">${label('school')}</a>
-        ${desktop === null ? `<a class="nav-editor" href="/editor.html">${label('editor')}</a><a href="/pro.html">Pro</a>` : ''}
+        ${desktop === null ? `<a class="nav-editor" href="/editor">${label('editor')}</a><a href="/pro">Pro</a>` : ''}
         <a href="#faq">${label('help')}</a>
       </nav>
       <div class="switches">${languageButton()}${themeButton()}</div>
@@ -55,7 +55,7 @@ app.innerHTML = `
             <a class="button download" href="${installerUrl}">${icon('windows', 20)} ${label('download')}</a>
             <a class="text-link" href="#roda">${label('browser')} ${icon('down', 16)}</a>
           </div>
-          <p class="download-info">${label('downloadInfo')} · <a href="/windows.html">${label('downloadOptions')}</a></p>
+          <p class="download-info">${label('downloadInfo')} · <a href="${desktop === null ? '/windows' : '/windows.html'}">${label('downloadOptions')}</a></p>
         </div>
         <section class="lab" id="roda" tabindex="-1" aria-labelledby="wheel-title">
           ${overlay ? `<button class="switch gesture-close" type="button" data-dismiss aria-label="${t(language, ['Fechar a roda', 'Close wheel'])}">${icon('close', 19)}</button>` : ''}
@@ -119,7 +119,7 @@ app.innerHTML = `
     </section>
     ${desktop === null ? `<section class="band shell feature editor-band" id="editor">
       <div><p class="kicker" data-copy="editor">${local('editor')}</p>${heading('editorTitle')}<p data-copy="editorInfo">${local('editorInfo')}</p>
-      <a class="button" href="/editor.html">${icon('pdf', 20)} ${label('editorLink')}</a></div>
+      <a class="button" href="/editor">${icon('pdf', 20)} ${label('editorLink')}</a></div>
       <div class="lock-sticker" aria-hidden="true">${icon('pdf', 72)}</div>
     </section>` : ''}
     <section class="band shell feature privacy" id="privacidade">

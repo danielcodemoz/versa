@@ -87,7 +87,7 @@ test('"Editar este PDF" opens the dropped file in the editor without leaving the
   await page.goto('/')
   await dropFiles(page, [await pdfFile('turma.pdf')])
   await page.getByRole('button', { name: 'Editar este PDF' }).click()
-  await expect(page).toHaveURL(/\/editor\.html$/)
+  await expect(page).toHaveURL(/\/editor$/)
   await expect(page.locator('[data-total]')).toHaveText('1')
   await expect(page.getByRole('status')).toHaveText('PDF aberto.')
   const origin = new URL(page.url()).origin
@@ -105,7 +105,7 @@ test('the suggestion fits at 390px and the editor is linked from the home page',
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  await expect(page.getByRole('link', { name: 'Abrir o editor de PDF' })).toHaveAttribute('href', '/editor.html')
+  await expect(page.getByRole('link', { name: 'Abrir o editor de PDF' })).toHaveAttribute('href', '/editor')
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
 })
 
