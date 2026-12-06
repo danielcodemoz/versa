@@ -1,5 +1,7 @@
 name: Pilot validation (no deploy)
 on:
+  push:
+    branches: ['codex/pilot-validation-hold-20261206']
   pull_request:
     branches: [main]
   workflow_dispatch:
