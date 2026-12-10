@@ -271,7 +271,33 @@ for (const width of [1440, 1280, 1024, 768, 390, 360]) {
       const toolbar = page.getByRole('toolbar')
       await expect(toolbar).toHaveCSS('padding', width <= 760 ? '12px' : '16px')
       await expectControlInsets(toolbar)
+      if (width === 360 || width === 390) {
+        const pageTools = toolbar.locator('.ed-page-tools .ed-group-controls')
+        const rows = async () => pageTools.locator('.tool:visible').evaluateAll(buttons => {
+          const counts = new Map<number, number>()
+          for (const button of buttons) {
+            const rect = button.getBoundingClientRect()
+            if (rect.width < 44 || rect.height < 44) throw new Error('Page control smaller than 44px')
+            counts.set(rect.y, (counts.get(rect.y) ?? 0) + 1)
+          }
+          return [...counts.values()]
+        })
+        await expect(pageTools.locator('.tool:visible')).toHaveCount(15)
+        expect(await rows()).toEqual([5, 5, 5])
+        await pageTools.locator('[data-act="grid"]').click()
+        await expect(pageTools.locator('.tool:visible')).toHaveCount(17)
+        expect(await rows()).toEqual([6, 6, 5])
+        const selection = pageTools.locator('[data-selection]')
+        await expect(selection).toBeVisible()
+        expect((await selection.boundingBox())!.width).toBe((await pageTools.boundingBox())!.width)
+        await pageTools.locator('[data-act="grid"]').click()
+        expect(await rows()).toEqual([5, 5, 5])
+        await expectNoOverflow()
+      }
       const name = toolbar.getByRole('textbox', { name: 'Nome do documento' })
+      await expect(name).toHaveCSS('border-radius', '6px')
+      await expect(toolbar.locator('[data-act="save"]')).toHaveCSS('border-radius', '6px')
+      await expect(toolbar).toHaveCSS('border-radius', '10px')
       await name.focus()
       await expect(name).toHaveCSS('outline-width', '3px')
       await expect(name).toHaveCSS('outline-offset', '5px')

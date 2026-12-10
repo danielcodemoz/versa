@@ -66,12 +66,12 @@ h1{font-size:clamp(4rem,8.1vw,8rem);line-height:.87}
   background:var(--sticker);color:var(--sticker-ink);font-weight:850;min-height:48px;padding:9px 15px;box-shadow:4px 4px 0 var(--heavy);transition:transform .2s,box-shadow .2s;text-align:center}
 .button:hover{transform:translate(-2px,-2px) rotate(-1deg);box-shadow:6px 6px 0 var(--heavy)}
 .button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--heavy)}
-.text-link{display:inline-flex;gap:4px;align-items:center;text-underline-offset:4px;font-size:.87rem;font-weight:850}
+.text-link{display:inline-flex;gap:4px;align-items:center;min-height:32px;text-underline-offset:4px;font-size:.87rem;font-weight:850}
 .download-info,.kicker,.hero-bottom,.lab-tag{font:400 .76rem var(--mono);color:var(--muted)}
 .download-info{margin-top:14px}
 .hero-bottom{border-top:1px solid var(--grid);display:flex;justify-content:space-between;align-items:center;padding:15px 0;gap:10px}
 .hero-bottom span,.hero-bottom a{display:inline-flex;gap:7px;align-items:center}
-.hero-bottom a{text-decoration:none}
+.hero-bottom a{text-decoration:none;min-height:32px}
 .lab{position:relative;border:2px solid var(--ink);border-radius:10px;background:var(--panel);padding:19px 20px 17px;box-shadow:8px 8px 0 var(--heavy);
   background-image:repeating-linear-gradient(0deg,transparent 0 27px,var(--grid) 27px 28px);animation:paper-in .6s cubic-bezier(.23,.8,.3,1) both}
 .lab::before,.lab::after{content:'';pointer-events:none;position:absolute;z-index:2;width:69px;height:24px;left:-19px;top:1px;background:repeating-linear-gradient(95deg,#ffffff19 0 4px,transparent 4px 7px),var(--tape);rotate:-38deg;clip-path:polygon(2% 0,97% 0,100% 30%,97% 57%,100% 100%,0 100%,2% 57%,0 28%)}
@@ -310,3 +310,15 @@ footer p a{font-weight:800}
 .gesture .suggest-run kbd{display:none}
 .nav-editor{white-space:nowrap}
 .editor-band .button{margin-top:22px}
+
+.pro-sheet { display: grid; gap: 1rem; }
+.pro-features, .pro-steps, .pro-pay { display: grid; gap: .5rem; padding-left: 1.2rem; }
+.pro-features { list-style: none; padding-left: 0; }
+.pro-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.pro-plan { border: 2px solid currentColor; border-radius: 1rem; padding: 1rem; }
+.pro-price { font-size: 1.8rem; font-weight: 800; }
+.pro-price small { font-size: 1rem; font-weight: 500; }
+.pro-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.pro-form label { display: grid; gap: .25rem; flex: 1 1 18rem; }
+.pro-form input { padding: .7rem; font: inherit; border: 2px solid currentColor; border-radius: .6rem; background: transparent; color: inherit; }
+.pro-problem { font-weight: 600; }

@@ -16,17 +16,17 @@ O Versa é um conversor gratuito de ficheiros para o navegador e para Windows. A
 
 Na roda **PDF**, a acção **OCR** acrescenta texto pesquisável e seleccionável às páginas digitalizadas, em português e inglês. Na primeira utilização, o browser descarrega o motor e os modelos do jsDelivr. O documento é processado no dispositivo. Para personalizar a **Marca de água**, preenche **Texto da marca de água** em **Opções de saída**.
 
-O **editor de PDF** ([versa.danielpro.dev/editor.html](https://versa.danielpro.dev/editor.html)) acrescenta texto, desenho, imagens e assinatura, e reordena, roda e apaga páginas, tudo no browser. Largar um ficheiro em qualquer ponto da página inicial sugere logo a conversão certa (clique ou Enter).
+O **editor de PDF** ([versa.danielpro.dev/editor](https://versa.danielpro.dev/editor)) acrescenta texto, desenho, imagens e assinatura, e reordena, roda e apaga páginas, tudo no browser. Largar um ficheiro em qualquer ponto da página inicial sugere logo a conversão certa (clique ou Enter).
 
 A interface abre em português de Moçambique e inclui uma versão em inglês.
 
-## Windows v0.1.5
+## Windows v0.1.7
 
 Instaladores para Windows 10 e 11, x64. O EXE instala para o utilizador actual. O MSI destina-se a instalações geridas.
 
-- [Instalador EXE](https://github.com/danielcodemoz/versa/releases/download/v0.1.5/Versa-Setup-0.1.5.exe)
-- [Instalador MSI](https://github.com/danielcodemoz/versa/releases/download/v0.1.5/Versa-0.1.5-x64.msi)
-- [Release v0.1.5 e somas SHA-256](https://github.com/danielcodemoz/versa/releases/tag/v0.1.5)
+- [Instalador EXE](https://github.com/danielcodemoz/versa/releases/download/v0.1.7/Versa-Setup-0.1.7.exe)
+- [Instalador MSI](https://github.com/danielcodemoz/versa/releases/download/v0.1.7/Versa-0.1.7-x64.msi)
+- [Release v0.1.7 e somas SHA-256](https://github.com/danielcodemoz/versa/releases/tag/v0.1.7)
 
 ## Desenvolvimento
 
