@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: windows-installers-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -45,8 +45,10 @@ jobs:
       - name: Test Windows app
         run: cargo +stable test --locked --target x86_64-pc-windows-msvc --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Build NSIS and MSI
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis,msi --ci
       - name: Name and verify installers
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
@@ -61,9 +63,11 @@ jobs:
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
           } | Set-Content -Path "$output/SHA256SUMS.txt" -Encoding ascii
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:
           name: versa-windows-x64
           path: ${{ runner.temp }}/versa-installers/
+          retention-days: 7
           if-no-files-found: error
 
   release:
