@@ -1,4 +1,4 @@
-/*! DanielPro Apoiar v3.0 | PT + EN | Shared support panel */
+/*! DanielPro Apoiar v3.2 | PT + EN | Shared support panel */
 (function () {
   'use strict';
   if (window.__dpApoiar) return; window.__dpApoiar = 1;
@@ -12,7 +12,7 @@
     name: 'Daniel Marcos Domingos Manganhe',
     paypalEmail: 'danielmarcos173@gmail.com',
     paypal: 'https://www.paypal.com/myaccount/transfer/homepage/pay',
-    kofi: 'https://ko-fi.com/danielpro',
+    kofi: 'https://ko-fi.com/danielprodev',
     patreon: 'https://www.patreon.com/cw/DanielMarcos958',
     gumroad: 'https://danielprodev.gumroad.com/',
     liberapay: 'https://liberapay.com/danielmarcos'
@@ -25,7 +25,7 @@
     country: 'Mozambique', view: 'Show QR', scan: 'Scan this code with the M-Pesa app.',
     back: 'Back', close: 'Close', other: 'Other options', more: 'Support page',
     copy: 'Copy email', copied: 'Copied!', manual: 'Select and copy the email address below.',
-    open: 'Open', kofi: 'One-time support', patreon: 'Monthly or one-time',
+    open: 'Open', kofi: 'One-time support', patreon: 'Join the community',
     liberapay: 'Recurring support', gumroad: 'Digital products'
   }, pt: {
     btn: 'Apoiar', title: 'Apoiar o projecto', sub: 'Ajuda-me a manter estes projectos gratuitos.',
@@ -33,7 +33,7 @@
     country: 'Moçambique', view: 'Ver QR', scan: 'Lê este código com a aplicação M-Pesa.',
     back: 'Voltar', close: 'Fechar', other: 'Outras opções', more: 'Página de apoio',
     copy: 'Copiar e-mail', copied: 'Copiado!', manual: 'Selecciona e copia o endereço abaixo.',
-    open: 'Abrir', kofi: 'Apoio pontual', patreon: 'Mensal ou único',
+    open: 'Abrir', kofi: 'Apoio pontual', patreon: 'Comunidade',
     liberapay: 'Apoio recorrente', gumroad: 'Produtos digitais'
   }};
   var T = TX.pt;
