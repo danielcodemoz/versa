@@ -46,3 +46,25 @@ UninstallCaption "$(VersaUninstallerCaption)"
 !define MUI_FINISHPAGE_TEXT "$(VersaFinishText)"
 !define MUI_FINISHPAGE_RUN_TEXT "$(VersaRunText)"
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "$(VersaUninstallText)"
+
+; Classic context menu in Windows 10 and "Show more options" in Windows 11.
+!define VERSA_CLSID "{294A6307-6339-4DB7-9B86-263637D246E9}"
+!define VERSA_SHELL_FILE "${__FILEDIR__}\VersaMenu.dll"
+!macro NSIS_HOOK_POSTINSTALL
+  SetRegView 64
+  SetOutPath "$INSTDIR"
+  File "/oname=VersaMenu.dll" "${VERSA_SHELL_FILE}"
+  WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "" "$INSTDIR\VersaMenu.dll"
+  WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "ThreadingModel" "Apartment"
+  WriteRegStr HKCU "Software\Classes\*\shellex\ContextMenuHandlers\Versa" "" "${VERSA_CLSID}"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+  SetRegView lastused
+!macroend
+!macro NSIS_HOOK_PREUNINSTALL
+  SetRegView 64
+  DeleteRegKey HKCU "Software\Classes\*\shellex\ContextMenuHandlers\Versa"
+  DeleteRegKey HKCU "Software\Classes\CLSID\${VERSA_CLSID}"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+  Delete /REBOOTOK "$INSTDIR\VersaMenu.dll"
+  SetRegView lastused
+!macroend

@@ -3,6 +3,7 @@
 mod files;
 mod gesture;
 mod panel;
+mod quick;
 #[cfg(windows)]
 mod windows;
 
@@ -30,6 +31,7 @@ use tauri_plugin_notification::{Action, ActionType, NotificationExt as _};
 
 #[derive(Default)]
 struct Desktop {
+    quick: Mutex<quick::Jobs>,
     serial: AtomicU64,
     conversions: AtomicU32,
     browser_pid: AtomicU32,
@@ -382,6 +384,7 @@ fn persist(
         .clone();
     let directory = folder
         .as_deref()
+        .filter(|_| label != "quick")
         .or_else(|| source.parent())
         .ok_or("Output folder unavailable.")?;
     let path = files::save_unique(
@@ -404,6 +407,10 @@ fn persist(
         write_settings(app, "history.json", &*history);
     }
 
+    if label == "quick" {
+        let _ = app.emit("versa-history", ());
+        return Ok(result);
+    }
     let (title, open, reveal) = if args.english {
         ("Done", "Open", "Show in folder")
     } else {
@@ -614,8 +621,10 @@ fn main() {
         return;
     }
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            show_main(app)
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if !quick::submit(app, args) {
+                show_main(app)
+            }
         }))
         .manage(Desktop::default())
         .plugin(tauri_plugin_dialog::init())
@@ -627,6 +636,9 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(panel::state_plugin())
         .invoke_handler(tauri::generate_handler![
+            quick::quick_batch,
+            quick::quick_source,
+            quick::quick_done,
             pick,
             read_file,
             save_result,
@@ -685,7 +697,10 @@ fn main() {
             tray.build(app)?;
             let recycled = state_file(&handle, "recycling.json")
                 .is_some_and(|path| fs::remove_file(path).is_ok());
-            if !recycled && !std::env::args().any(|arg| arg == "--background") {
+            if !quick::submit(&handle, std::env::args().collect())
+                && !recycled
+                && !std::env::args().any(|arg| arg == "--background")
+            {
                 show_main(&handle);
             }
             #[cfg(windows)]
@@ -711,6 +726,16 @@ fn main() {
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
+                if window.label() == "quick"
+                    && window
+                        .state::<Desktop>()
+                        .converting
+                        .lock()
+                        .expect("conversion lock")
+                        .contains("quick")
+                {
+                    return;
+                }
                 if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
                     hide_window(window.app_handle(), &webview);
                 }
