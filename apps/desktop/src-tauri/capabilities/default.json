@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "versa",
   "description": "Versa native windows",
-  "windows": ["main", "gesture"],
+  "windows": ["main", "gesture", "quick"],
   "permissions": ["core:default"]
 }

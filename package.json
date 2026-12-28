@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "playwright test",
     "desktop:dev": "cd apps/desktop && tauri dev",
+    "predesktop:build": "powershell.exe -NoProfile -File apps/desktop/src-tauri/installer/build-menu.ps1",
     "desktop:build": "npm run build && cd apps/desktop && tauri build"
   },
   "devDependencies": {

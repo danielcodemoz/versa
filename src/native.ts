@@ -12,7 +12,7 @@ interface Offer { id: number | null; entries: Entry[]; x: number; y: number; pro
 interface History { id: number; name: string }
 
 const viewport = (x: number, y: number): [number, number] => [x / devicePixelRatio, y / devicePixelRatio]
-function packet(header: string, bytes: ArrayBuffer | Uint8Array) {
+export function packet(header: string, bytes: ArrayBuffer | Uint8Array) {
   const prefix = new TextEncoder().encode(header + '\n')
   const source = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
   const payload = new Uint8Array(prefix.length + source.length)
@@ -21,7 +21,7 @@ function packet(header: string, bytes: ArrayBuffer | Uint8Array) {
   return payload
 }
 
-async function nativeOffice(recipe: Recipe, files: File[]): Promise<ConversionResult | undefined> {
+export async function nativeOffice(recipe: Recipe, files: File[]): Promise<ConversionResult | undefined> {
   if (!['word-pdf', 'excel-pdf', 'slides-pdf'].includes(recipe.id)) return undefined
   try {
     const { openOffice, sanitiseOffice } = await import('../packages/engine/ooxml')
