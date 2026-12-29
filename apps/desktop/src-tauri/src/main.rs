@@ -653,6 +653,14 @@ fn main() {
             conversion_activity
         ])
         .setup(|app| {
+            #[cfg(all(windows, target_arch = "x86_64", not(debug_assertions)))]
+            if std::env::args_os().len() == 1 {
+                if let Ok(dir) = tauri::Manager::path(app).resource_dir() {
+                    let _ = std::process::Command::new(dir.join("updates/output/CheckUpdates.exe"))
+                        .arg(std::process::id().to_string())
+                        .spawn();
+                }
+            }
             let handle = app.handle().clone();
             load_desktop(&handle);
             if let Some(window) = handle.get_webview_window("main") {

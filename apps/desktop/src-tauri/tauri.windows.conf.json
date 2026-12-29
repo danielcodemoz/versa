@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": [
+      "updates/output/CheckUpdates.exe"
+    ]
+  }
+}
