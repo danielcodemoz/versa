@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'package-lock.json'
       - 'desktop.html'
+      - 'quick.html'
+      - 'package.json'
       - 'downloads/windows-release.json'
       - 'vite.config.ts'
   push:
@@ -29,6 +31,9 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -44,11 +49,21 @@ jobs:
           if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match v$version" }
       - name: Test Windows app
         run: cargo +stable test --locked --target x86_64-pc-windows-msvc --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Check packaging changes
+        id: packaging
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          $paths = git diff --name-only HEAD^1 HEAD
+          if ($LASTEXITCODE) { throw 'Cannot read PR changes' }
+          if ($paths -match '^(apps/desktop/src-tauri/(installer/|tauri\.conf\.json|src/quick\.rs)|quick\.html|src/quick\.ts|\.github/workflows/windows-installers\.yml)') {
+            'changed=true' >> $env:GITHUB_OUTPUT
+          }
       - name: Build NSIS and MSI
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: steps.packaging.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis,msi --ci
       - name: Name and verify installers
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: steps.packaging.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
@@ -62,8 +77,25 @@ jobs:
           Get-ChildItem $output -File | Sort-Object Name | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
           } | Set-Content -Path "$output/SHA256SUMS.txt" -Encoding ascii
+      - name: Test per-user Explorer menu on clean Windows runner
+        if: steps.packaging.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-ChildItem "$env:RUNNER_TEMP/versa-installers/*.exe" | Select-Object -First 1
+          $class = 'HKCU:\Software\Classes\CLSID\{294A6307-6339-4DB7-9B86-263637D246E9}\InprocServer32'
+          $handler = 'HKCU:\Software\Classes\*\shellex\ContextMenuHandlers\Versa'
+          if (Test-Path -LiteralPath $class) { throw 'Expected clean runner' }
+          $process = Start-Process -WindowStyle Hidden -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'NSIS install failed' }
+          $dll = (Get-Item -LiteralPath $class).GetValue('')
+          if (!(Test-Path -LiteralPath $handler) -or !(Test-Path -LiteralPath $dll)) { throw 'Explorer handler missing' }
+          $folder = Split-Path $dll
+          if (!(Test-Path -LiteralPath "$folder/versa-desktop.exe")) { throw 'Target executable missing' }
+          $process = Start-Process -WindowStyle Hidden -FilePath "$folder/uninstall.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or (Test-Path -LiteralPath $handler) -or (Test-Path -LiteralPath $class)) { throw 'Handler was not removed' }
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        if: steps.packaging.outputs.changed == 'true' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:
           name: versa-windows-x64
           path: ${{ runner.temp }}/versa-installers/
