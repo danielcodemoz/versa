@@ -1,0 +1,34 @@
+name: Store approved web media
+on:
+  push:
+    branches: [codex/versa-demo-loop]
+    paths: ['.github/workflows/versa-tour-media.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52617967040
+          github-token: ${{ github.token }}
+          pattern: versa-film-*
+          merge-multiple: true
+          path: gallery
+      - name: Store the two MP4s separately from application releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test -s gallery/versa-pt.mp4
+          test -s gallery/versa-en.mp4
+          gh release create site-demo-20261229 gallery/versa-pt.mp4 gallery/versa-en.mp4 --target b60bb17aea55b7de81b3afa0ed99cbc89e9198a8 --prerelease --latest=false --title 'Versa · Demonstração do site (PT e EN)' --notes 'Vídeos de demonstração do conversor e do editor de PDF no site do Versa. Para instalar a aplicação, visite https://versa.danielpro.dev/windows.'
+          for lang in pt en; do
+            curl -fsSL "https://github.com/$GH_REPO/releases/download/site-demo-20261229/versa-$lang.mp4" -o "check-$lang.mp4"
+            cmp "gallery/versa-$lang.mp4" "check-$lang.mp4"
+            echo "Media OK $lang"
+          done
