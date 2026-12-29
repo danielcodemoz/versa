@@ -1,0 +1,57 @@
+name: Prepare Versa 0.1.8 website
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'danielcodemoz/versa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test -- tests/downloads.spec.ts tests/deployment.spec.ts
+        env:
+          VERSA_DEPLOYMENT_URL: http://127.0.0.1:4173/
+          VERSA_EXPECT_INSTALLER: '1'
+      - name: Check release files and package the static site diff
+        run: |
+          set -euo pipefail
+          test "$(node -p 'require("./downloads/windows-release.json").version')" = 0.1.8
+          grep -l '2e722c11730204f57b950d37e8f5e1709a17265817882df0957278e62dc1b73c' dist/assets/windows-*.js
+          grep -l '881c0c31dabce9caba153a7a184663e965b6dce37f64c5596812e7f69a9e21d1' dist/assets/windows-*.js
+          git add -A -- dist
+          git diff --cached --stat
+          git diff --cached --binary -- dist > site.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: site.patch
+          retention-days: 1
+  prepare:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+      - name: Stage built dist on review branch only
+        run: |
+          set -euo pipefail
+          git switch -c codex/dist-windows-018
+          git apply --index --include='dist/*' site.patch
+          git diff --cached --name-only | grep -q '^dist/index.html$'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Gerar o website do Versa com os instaladores 0.1.8'
+          git push origin HEAD:refs/heads/codex/dist-windows-018

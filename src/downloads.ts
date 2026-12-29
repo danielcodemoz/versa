@@ -11,10 +11,10 @@ let language: Language = localStorage.getItem('versa-language') === 'en' ? 'en' 
 let theme = localStorage.getItem('versa-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 const phrase = (message: Phrase) => t(language, message)
 
-// SHA256SUMS.txt and the corresponding asset digests from the official v0.1.7 release.
+// SHA256SUMS.txt and the corresponding asset digests from the official v0.1.8 release.
 const publishedHashes: Partial<Record<string, string>> = {
-  'Versa-Setup-0.1.7.exe': 'e9ece87a301c18c6cad9aed4e5e500de3341ae7a0f12c78f91a7e4f2da874746',
-  'Versa-0.1.7-x64.msi': '69a7655687a2162468886928191eb4e842c056b0ecb1c95dd5a49de0292b0b98',
+  'Versa-Setup-0.1.8.exe': '2e722c11730204f57b950d37e8f5e1709a17265817882df0957278e62dc1b73c',
+  'Versa-0.1.8-x64.msi': '881c0c31dabce9caba153a7a184663e965b6dce37f64c5596812e7f69a9e21d1',
 }
 const windowsChecksums = [exeName, `Versa-${version}-x64.msi`].flatMap(filename =>
   publishedHashes[filename] ? [{ filename, sha256: publishedHashes[filename] }] : [])
@@ -98,7 +98,7 @@ function render() {
           <a class="button" href="${releaseFiles}/${exeName}">${icon('down', 22)} ${phrase(['Descarregar .exe', 'Download .exe'])} · ${sizeInMB('exe', language)}</a>
           <a class="button button-secondary" href="${releaseFiles}/Versa-${version}-x64.msi">${phrase(['Descarregar .msi', 'Download .msi'])} · ${sizeInMB('msi', language)}</a>
         </div>
-        <p class="release-formats">${phrase(['O .exe instala para o utilizador actual. O .msi serve para instalação gerida.', 'The .exe installs for the current user. The .msi is for managed installation.'])}</p>
+        <p class="release-formats">${phrase(['O .exe instala o menu Versa no Explorador para o utilizador actual. No Windows 11, clique com o botão direito e escolha «Mostrar mais opções». O .msi destina-se à instalação gerida, sem o menu.', 'The .exe adds the Versa menu to File Explorer for the current user. On Windows 11, right-click and select “Show more options”. The .msi is for managed installations without the menu.'])}</p>
       </div>
       ${safetyGuide()}
       <div class="shell release-other">
