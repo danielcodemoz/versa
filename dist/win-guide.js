@@ -239,7 +239,11 @@ function drawGuide(ctx, t, brand, bg, accent) {
       button.id='dp-show-guide';button.type='button';
       button.setAttribute('aria-haspopup','dialog');
       button.style.cssText='display:flex;align-items:center;gap:9px;justify-content:center;width:fit-content;max-width:100%;min-height:42px;box-sizing:border-box;margin:16px auto;padding:9px 17px;color:#ffe14d;background:#232239;border:1px solid currentColor;border-radius:24px;font:600 15px/1.4 Segoe UI,sans-serif;cursor:pointer;letter-spacing:normal';
-      button.addEventListener('click',()=>openGuide(button,''));
+      // Versa delegates other button clicks to its theme and language controls.
+      button.addEventListener('click',event=>{
+        event.stopPropagation();
+        openGuide(button,'');
+      });
       ref.after(button);
     }
     const title=t('Ver guia do Windows','Watch Windows guide');
