@@ -45,6 +45,7 @@ export default defineConfig({
       copyFileSync('node_modules/@jsquash/avif/LICENSE', 'dist/avif/LICENSE')
       mkdirSync('dist/pdfjs', { recursive: true })
       copyFileSync('node_modules/pdfjs-dist/LICENSE', 'dist/pdfjs/LICENSE')
+      copyFileSync('LICENSE', 'dist/LICENSE')
       mkdirSync('dist/licenses/tesseract', { recursive: true })
       copyFileSync('node_modules/tesseract.js/LICENSE.md', 'dist/licenses/tesseract/LICENSE.md')
       for (const name of ['tesseract.min.js.LICENSE.txt', 'worker.min.js.LICENSE.txt']) {

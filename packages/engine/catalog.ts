@@ -1,5 +1,4 @@
 import type { Handler } from './types'
-import { isPro } from './license'
 
 export type Language = 'pt' | 'en'
 export type Phrase = readonly [string, string]
@@ -20,7 +19,7 @@ export interface Recipe {
   inputs: readonly Kind[]
   output: string
   multiple?: boolean
-  /** Pro: with a licence, runs on many files at once and returns a ZIP. */
+  /** Runs on many files at once and returns a ZIP. */
   batch?: boolean
   min?: number
   load?: () => Promise<Handler>
@@ -55,13 +54,10 @@ export const recipes: Recipe[] = [
   { id: 'image-compress', category: 'tools', name: ['Reduzir imagem', 'Compress image'], inputs: images, output: 'JPG', batch: true, load: () => import('./image').then(module => module.encodeImage('jpg', 1600, .66)) },
   { id: 'image-resize', category: 'tools', name: ['Redimensionar', 'Resize'], inputs: images, output: 'PNG', batch: true, load: () => import('./image').then(module => module.encodeImage('png', 1200)) },
 ]
-/** True when many files were dropped for an action that only Pro can batch. */
-export const needsPro = (recipe: Recipe, kinds: readonly Kind[]) =>
-  Boolean(recipe.batch) && !isPro() && kinds.length > 1 && !recipe.multiple && kinds.every(kind => recipe.inputs.includes(kind))
 export const t = (language: Language, message: Phrase) => message[language === 'pt' ? 0 : 1]
 export const categoryFor = (id: Category) => categories.find(category => category.id === id)!
 export const available = (recipe: Recipe, kinds: readonly Kind[]) =>
-  !kinds.length || (kinds.length >= (recipe.min ?? 1) && Boolean(kinds.length === 1 || recipe.multiple || (recipe.batch && isPro())) && kinds.every(kind => recipe.inputs.includes(kind)))
+  !kinds.length || (kinds.length >= (recipe.min ?? 1) && Boolean(kinds.length === 1 || recipe.multiple || recipe.batch) && kinds.every(kind => recipe.inputs.includes(kind)))
 export const extensionFromName = (name: string) =>
   name.includes('.') ? name.split('.').at(-1)?.toLowerCase().replace(/^jpeg$/, 'jpg') : undefined
 const supportedKinds = ['pdf', 'docx', 'xlsx', 'pptx', ...images] as const

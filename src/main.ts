@@ -3,7 +3,6 @@ import { categories, recipes, t, type Category, type Language } from '../package
 import { copy, questions, windowsSteps } from './copy'
 import { icon } from './icons'
 import { mountWheel } from './wheel'
-import { loadLicense } from '../packages/engine/license'
 import { installerUrl } from './release'
 import logoLight from '../brand/logo-light.svg'
 import logoDark from '../brand/logo-dark.svg'
@@ -35,7 +34,7 @@ app.innerHTML = `
       <nav aria-label="Versa">
         <a href="#categorias">${label('categories')}</a>
         <a href="#escolas">${label('school')}</a>
-        ${desktop === null ? `<a class="nav-editor" href="/editor">${label('editor')}</a><a href="/pro">Pro</a>` : ''}
+        ${desktop === null ? `<a class="nav-editor" href="/editor">${label('editor')}</a><a href="#codigo">${label('source')}</a>` : ''}
         <a href="#faq">${label('help')}</a>
       </nav>
       <div class="switches">${languageButton()}${themeButton()}</div>
@@ -51,6 +50,7 @@ app.innerHTML = `
           <span class="title-line marker"><span data-copy="title3">${local('title3')}</span></span></h1>
           <p class="tagline" data-copy="tag">${local('tag')}</p>
           <p class="hero-description" data-copy="description">${local('description')}</p>
+          <p class="oss-badge">${label('ossBadge')}</p>
           <div class="hero-actions">
             <a class="button download" href="${installerUrl}">${icon('windows', 20)} ${label('download')}</a>
             <a class="text-link" href="#roda">${label('browser')} ${icon('down', 16)}</a>
@@ -85,7 +85,7 @@ app.innerHTML = `
           <div class="wheel-suggest" role="region" aria-label="${local('suggestion')}" hidden></div>
           <div class="wheel-message" hidden></div>
         </section>
-        ${desktop === 'main' ? `<a class="button button-small desktop-editor-link" href="/pro.html?desktop=main">Pro</a><a class="button button-small desktop-editor-link" href="/desktop-editor.html">${icon('pdf', 18)} ${label('editorLink')}</a>` : ''}
+        ${desktop === 'main' ? `<a class="button button-small desktop-editor-link" href="/desktop-editor.html">${icon('pdf', 18)} ${label('editorLink')}</a>` : ''}
       </div>
       ${desktop ? '<section class="native-settings shell" hidden></section>' : ''}
       <div class="shell hero-bottom"><span>${icon('lock', 15)} ${label('bytes')}</span><a href="#categorias">${label('categories')} ${icon('down', 15)}</a></div>
@@ -126,6 +126,17 @@ app.innerHTML = `
       <div><div class="lock-sticker">${icon('lock', 72)}</div><p class="bytes" data-copy="bytes">${local('bytes')}</p></div>
       <div>${heading('privacy')}<p data-copy="privacyInfo">${local('privacyInfo')}</p></div>
     </section>
+    ${desktop === null ? `<section class="oss-band" id="codigo">
+      <div class="band shell feature">
+        <div>
+          <p class="kicker" data-copy="ossKicker">${local('ossKicker')}</p>
+          ${heading('ossTitle')}
+          <p data-copy="ossInfo">${local('ossInfo')}</p>
+          <a class="button" href="https://github.com/danielcodemoz/versa">${icon('arrow', 20)} ${label('ossLink')}</a>
+        </div>
+        <div class="oss-sticker" aria-hidden="true"><strong>MIT</strong><span>Open Source</span></div>
+      </div>
+    </section>` : ''}
     <section class="school-band" id="escolas">
       <div class="band shell feature">
         <div><p class="kicker" data-copy="school">${local('school')}</p>${heading('schoolTitle')}<p data-copy="schoolInfo">${local('schoolInfo')}</p>
@@ -135,11 +146,10 @@ app.innerHTML = `
     </section>
     <section class="band shell faq" id="faq">${heading('faq')}<div class="questions"></div></section>
   </main>
-  <footer><div class="shell footer-inner"><a class="brand-link" href="#top" aria-label="Versa">${logo()}</a><p>${label('footer')} <a href="https://danielpro.dev">Daniel Marcos</a></p><div class="switches">${languageButton()}${themeButton()}</div></div></footer>
+  <footer><div class="shell footer-inner"><a class="brand-link" href="#top" aria-label="Versa">${logo()}</a><p>${label('footer')} <a href="https://danielpro.dev">Daniel Marcos</a> · <a href="https://github.com/danielcodemoz/versa">${label('sourceLink')}</a></p><div class="switches">${languageButton()}${themeButton()}</div></div></footer>
   <div class="drag-shade" aria-hidden="true"></div>`
 
 const wheelRoot = app.querySelector<HTMLElement>('.lab')!
-await loadLicense()
 const wheel = mountWheel(wheelRoot, () => language)
 const categoryGrid = app.querySelector('.category-grid')!
 const windowsList = app.querySelector<HTMLOListElement>('.windows-steps')!

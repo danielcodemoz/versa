@@ -2,6 +2,8 @@
 
 O Versa é um conversor gratuito de ficheiros para o navegador e para Windows. Arrasta um ficheiro para a roda de conversão ou escolhe-o no teu dispositivo. O processamento é local e os ficheiros nunca saem do dispositivo.
 
+O projecto é **100% gratuito e de código aberto**, com a [licença MIT](LICENSE). O código está em [github.com/danielcodemoz/versa](https://github.com/danielcodemoz/versa). Todas as funções, incluindo a conversão em lote, estão livres e sem chave de licença.
+
 [Usar o Versa em versa.danielpro.dev](https://versa.danielpro.dev)
 
 ## O que podes converter

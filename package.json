@@ -2,6 +2,7 @@
   "name": "versa",
   "version": "0.1.9",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
