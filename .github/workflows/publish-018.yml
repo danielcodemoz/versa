@@ -26,18 +26,7 @@ jobs:
           gh run download "$run" -R "$repo" -n versa-windows-x64 -D verified
           cd verified
           tr -d '\r' < SHA256SUMS.txt > normalized
-          grep -E '^[a-f0-9]{64}  Versa-(Setup-0\.1\.8\.exe|0\.1\.8-x64\.msi)
-          test "$(wc -l < expected)" -eq 2
-          sha256sum --check expected
-          gh api "repos/$repo/contents/releases/windows-0.1.8.md?ref=$commit" --jq .content | base64 --decode > notes.md
-          test -s notes.md
-          gh release create v0.1.8 Versa-Setup-0.1.8.exe Versa-0.1.8-x64.msi SHA256SUMS.txt \
-            --repo "$repo" --target "$commit" --title "Versa v0.1.8" --notes-file notes.md --latest
-          mkdir downloaded
-          gh release download v0.1.8 -R "$repo" -D downloaded
-          cd downloaded
-          sha256sum --check ../expected
- normalized > expected
+          grep -E '^[a-f0-9]{64}  Versa-(Setup-0\.1\.8\.exe|0\.1\.8-x64\.msi)$' normalized > expected
           test "$(wc -l < expected)" -eq 2
           sha256sum --check expected
           gh api "repos/$repo/contents/releases/windows-0.1.8.md?ref=$commit" --jq .content | base64 --decode > notes.md
