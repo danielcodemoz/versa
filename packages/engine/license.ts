@@ -1,5 +1,5 @@
 /**
- * Versa Pro licences are checked offline: a key is `VERSA1.<payload>.<signature>` where the
+ * Legacy Versa Pro licences are checked offline: a key is `VERSA1.<payload>.<signature>` where the
  * signature (ECDSA P-256 / SHA-256) is made with a private key that only the owner holds.
  * The app embeds just the public key, so it can verify a key but never create one.
  * This is honour-system protection (a determined user can patch a local app); it keeps
@@ -13,7 +13,7 @@ export interface LicensePayload {
   /** Last valid day, `YYYY-MM-DD` (UTC). Missing = no expiry. */
   e?: string
 }
-export type LicenseProblem = 'not-configured' | 'format' | 'signature' | 'expired'
+export type LicenseProblem = 'inactive' | 'storage' | 'network' | 'not-configured' | 'format' | 'signature' | 'expired'
 export type LicenseCheck = { ok: true; payload: LicensePayload } | { ok: false; problem: LicenseProblem }
 
 /** Public half of the signing key (JWK). Empty until the owner runs `npm run licence -- keygen`. */
@@ -46,27 +46,82 @@ export async function verifyLicense(token: string, key: JsonWebKey | undefined =
 }
 
 let active = false
-export const isPro = () => active
-export const setPro = (value: boolean) => { active = value }
+export const isPro = () => active && Date.now() < validBefore
+export const setPro = (value: boolean) => { active = value; validBefore = Infinity }
 
 const read = () => { try { return localStorage.getItem(storageKey) } catch { return null } }
-/** Reads the saved key (if any) and switches Pro on or off. Call once at start-up. */
-export async function loadLicense(key?: JsonWebKey): Promise<LicenseCheck | undefined> {
-  const saved = read()
-  if (!saved) { setPro(false); return undefined }
-  const check = await verifyLicense(saved, key ?? publicKey)
-  setPro(check.ok)
-  return check
+
+// Admin codes are only checked against DanielPro. No file, filename or contact is sent.
+const deviceKey = 'versa-installation-v1'
+const endpoint = 'https://danielpro.dev/licence.php'
+let validBefore = Infinity
+let sequence = 0
+function deviceId(create: boolean) {
+  try {
+    let id = localStorage.getItem(deviceKey)
+    if (!id && create) {
+      id = crypto.randomUUID()
+      localStorage.setItem(deviceKey, id)
+    }
+    return id
+  } catch { return null }
 }
-export async function activateLicense(token: string, key?: JsonWebKey): Promise<LicenseCheck> {
-  const check = await verifyLicense(token, key ?? publicKey)
-  if (check.ok) {
-    try { localStorage.setItem(storageKey, token.trim()) } catch { /* Private browsing: Pro lasts until the page closes. */ }
+async function managed(code: string, action: 'activate' | 'check'): Promise<LicenseCheck> {
+  if (!/^[a-f0-9]{20}\.[a-f0-9]{48}$/.test(code)) return {ok:false,problem:'format'}
+  const device = deviceId(action === 'activate')
+  if (!device) return {ok:false,problem:'storage'}
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 6500)
+  try {
+    const response = await fetch(endpoint, {
+      method:'POST', mode:'cors', credentials:'omit', cache:'no-store', redirect:'error',
+      referrerPolicy:'no-referrer', headers:{'Content-Type':'application/json'},
+      signal:controller.signal, body:JSON.stringify({action,code,device,app:'versa'})
+    })
+    if (response.status === 403) return {ok:false,problem:'inactive'}
+    if (!response.ok) return {ok:false,problem:'network'}
+    const data = await response.json()
+    if (data.active !== true || data.app !== 'versa' || typeof data.until !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(data.until)) return {ok:false,problem:'inactive'}
+    const end = Date.parse(data.until+'T00:00:00+02:00') + 86400000
+    if (!Number.isFinite(end) || end <= Date.now()) return {ok:false,problem:'expired'}
+    return {ok:true,payload:{p:'pro',n:'Versa Pro',e:data.until}}
+  } catch { return {ok:false,problem:'network'} }
+  finally { clearTimeout(timer) }
+}
+async function applyCode(code: string, action: 'activate'|'check', key?: JsonWebKey): Promise<LicenseCheck> {
+  const run = ++sequence
+  const offline = !!key || code.startsWith(prefix+'.')
+  const check = offline ? await verifyLicense(code,key ?? publicKey) : await managed(code,action)
+  if (run !== sequence) return {ok:false,problem:'inactive'}
+  if (check.ok && action === 'activate') {
+    try { localStorage.setItem(storageKey,code) }
+    catch { setPro(false); return {ok:false,problem:'storage'} }
   }
   setPro(check.ok)
+  if (check.ok && !offline) validBefore = Math.min(Date.now()+900000,Date.parse(check.payload.e+'T00:00:00+02:00')+86400000)
   return check
 }
+export async function loadLicense(key?: JsonWebKey): Promise<LicenseCheck | undefined> {
+  const saved = read()
+  if (!saved) { ++sequence; setPro(false); return undefined }
+  return applyCode(saved,'check',key)
+}
+export async function activateLicense(token: string, key?: JsonWebKey): Promise<LicenseCheck> {
+  return applyCode(token.trim(),'activate',key)
+}
 export function removeLicense() {
-  try { localStorage.removeItem(storageKey) } catch { /* Nothing saved. */ }
+  ++sequence
+  try { localStorage.removeItem(storageKey) } catch { /* Unavailable storage. */ }
   setPro(false)
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage',event => {
+    if (event.key === storageKey || event.key === null) void loadLicense()
+  })
+  window.addEventListener('pageshow',event => { if (event.persisted) void loadLicense() })
+  setInterval(() => { if (read() && !document.hidden) void loadLicense() }, 600000)
+  document.addEventListener('visibilitychange',() => {
+    if (!document.hidden && read() && !isPro()) void loadLicense()
+  })
 }

@@ -1,38 +1,26 @@
-# Versa Pro — proposta (para o Daniel aprovar)
+# Versa Pro
 
-**Princípio:** tudo o que hoje é grátis **continua grátis** (todas as conversões, o editor de PDF, a app Windows), um ficheiro de cada vez. O Pro vende **volume**: tratar muitos ficheiros de uma vez. Quem tem um ficheiro nunca precisa de pagar.
+## Compra e entrega
 
-## O que o Pro inclui (implementado neste PR)
-- **Lote:** com vários ficheiros na roda, as acções abaixo correm em todos e saem num único ZIP (`primeiro + N (Versa).zip`).
-  - PDF: para Word, para texto, comprimir, rodar, OCR, marca de água.
-  - Word, Excel, PowerPoint para PDF.
-  - Escola: cabeçalho, 2 por A4.
-  - Imagens: JPG, PNG, WebP, AVIF, reduzir, redimensionar.
-- Sem Pro, largar vários ficheiros nestas acções mostra «Vários ficheiros de uma vez: Versa Pro.» (as acções que já aceitavam vários, como Juntar, continuam livres). Divisão de PDF e «PDF para JPG» não entram no lote (já devolvem ZIP).
-- **Apoio directo por mensagem** (compromisso teu, não é código).
+O cliente escolhe o plano em /pro, paga uma única vez por M-Pesa (QR) ou BCI e envia o nome e a referência da transacção pelo e-mail indicado. Não há débito automático. O comprador deve confirmar o destinatário e o total. Nunca pedir PIN, credenciais ou dados completos da conta.
 
-## Preços propostos (valores para aprovar)
-| Plano | Preço | Para quê |
-| --- | --- | --- |
-| Individual | **1.200 MT/ano** (100 MT/mês) | 1 computador: professor, estudante, freelancer |
-| Escola | **6.000 MT/ano** | até 10 computadores (secretaria + salas) |
+- Individual — 1.200 MT, uma activação.
+- Escola — 6.000 MT, até dez activações.
 
-Referências: iLovePDF Premium custa US$48/ano (US$9 mês a mês) e o Smallpdf Pro US$9–15/mês, com lote incluído (capterra.com/p/173963/iLovePDF/pricing, trustradius.com/products/ilovepdf/pricing, capterra.com/p/172606/Smallpdf/pricing). Ao câmbio aproximado de 64 MT/US$, 1.200 MT são ~US$19/ano, cerca de 40% do iLovePDF anual, adequado ao poder de compra local e coerente com os outros produtos (GuestFlow 2.500–4.500 MT por evento; Kazi RH Básico 2.500 MT/mês). Os valores estão só em `src/pro-config.ts` (um sítio).
+No Admin DanielPro, abrir Gestão comercial → Licenças, seleccionar o cliente e Versa Pro, escolher o plano, confirmar a entrada integral na conta e registar a referência no respectivo canal. Guardar e escolher Emitir chave. Entregar a chave mostrada uma única vez ao cliente pelo canal acordado. A substituição invalida a anterior. O painel não envia e-mail automaticamente.
 
-## Como se vende (sem servidor, como no GuestFlow)
-1. O cliente paga por M-Pesa/e-Mola e envia o **código da transacção** e o nome.
-2. O Daniel confirma o pagamento e emite a chave **no seu computador**:
-   `node tools/licence.mjs sign <chave-privada> --name "Escola X" --until 2027-12-31`
-3. O cliente cola a chave em `pro.html` («Já tens uma chave?»). A verificação é **offline**.
+O prazo de 12 meses começa com o registo confirmado. Uma renovação é uma nova venda. Uma referência já usada no mesmo canal é recusada. Uma chave de Escola é usada em até dez perfis distintos. Se o cliente mudar de navegador ou apagar os dados locais, gerir os lugares no Admin. Esquecer a chave no navegador não liberta o lugar.
 
-## Como funciona a licença
-- Chave = `VERSA1.<dados>.<assinatura>`, assinada com ECDSA P-256. A app só leva a **chave pública**, por isso verifica mas não consegue criar chaves. Nenhum segredo vai para o git.
-- Guarda-se no `localStorage` do browser/app. Expira na data `--until` (ou nunca, sem `--until`). Remover: botão em `pro.html`.
-- **Limite honesto:** é uma app local, por isso alguém determinado pode contornar a verificação. Serve para utilizadores honestos; a fricção é baixa de propósito. Chaves não podem ser revogadas (só expiram), e o limite de 10 computadores da licença Escola é de confiança.
+## Activação
 
-## O QUE FALTA / DECISÕES PARA O DANIEL
-1. **Gerar o par de chaves (só o Daniel):** `node tools/licence.mjs keygen <pasta fora do repositório>`. Guarda a chave privada com cópia de segurança (sem ela não se emitem mais chaves). Cola a chave pública em `packages/engine/license.ts` (`publicKey`). **Enquanto estiver vazia, «Activar» diz que as licenças ainda não estão activadas e o Pro fica desligado**, ou seja, este PR não muda nada para os utilizadores até esse passo.
-2. **Preencher M-Pesa, e-Mola e contacto** em `src/pro-config.ts` (`payment`); até lá a página diz «a confirmar».
-3. Aprovar ou ajustar os preços e a lista de funcionalidades Pro (e a duração: anual).
-4. Lançar como release (a página `pro.html` e o link «Pro» no menu só chegam à app Windows numa nova versão).
-5. Não testei na app Windows (Tauri): só no browser. O arranque da app usa o mesmo código (`main.ts`), mas confirma a activação lá.
+O Versa Web envia apenas a chave, o identificador aleatório local, a operação e o nome da aplicação a https://danielpro.dev/licence.php. A activação e as verificações periódicas requerem Internet. O processamento dos ficheiros é local. A versão Windows 0.1.9 publicada antes desta alteração não inclui esta integração. É preciso gerar e validar um novo instalador antes de anunciar a activação no Windows.
+
+A ferramenta offline VERSA1 é independente e não emite códigos de gestão central. Não incluir segredos nos artefactos públicos.
+
+## Validação
+
+Executar com Node 24 na raiz do projecto:
+
+    node --test tests/pro-managed.test.mjs tests/pro-orders.test.mjs
+
+A edição estática usa os módulos do lançamento actual. O próximo build integral deve usar os ficheiros de src e packages. Confirmar a selecção de plano, tema, língua, validação de licença e conversão em lote antes de publicar.
