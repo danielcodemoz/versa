@@ -28,7 +28,7 @@
   background:#1a1a2e;border-radius:12px;box-shadow:7px 7px 0 var(--heavy);color:#fffdf4
 }
 .tour-player:not(:fullscreen)::before{
-  content:'';position:absolute;top:-12px;right:8%;width:104px;height:30px;
+  content:'';position:absolute;top:-15px;right:24%;width:104px;height:30px;
   background:repeating-linear-gradient(95deg,#ffffff25 0 4px,transparent 4px 7px),var(--tape);
   opacity:.91;transform:rotate(6deg);clip-path:polygon(0 0,100% 0,97% 26%,100% 45%,97% 67%,100% 100%,0 100%,3% 76%,0 48%,3% 20%);
   pointer-events:none
@@ -60,7 +60,7 @@
   .hero-bottom{flex-wrap:wrap;column-gap:14px;row-gap:3px}
   .hero-bottom>span{width:100%}
   .tour-player{box-shadow:4px 4px 0 var(--heavy)}
-  .tour-player:not(:fullscreen)::before{width:60px;height:20px;top:-10px}
+  .tour-player:not(:fullscreen)::before{width:60px;height:20px;top:-12px}
   .tour-controls{padding:0 3px;gap:5px;font-size:.7rem}
   .tour-controls button{width:32px}
   .tour-chapters{gap:6px}

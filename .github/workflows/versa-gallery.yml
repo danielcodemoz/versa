@@ -26,11 +26,18 @@ jobs:
         run: |
           "CHROMIUM_PATH=$([Environment]::GetFolderPath('ProgramFilesX86'))\Microsoft\Edge\Application\msedge.exe" >> $env:GITHUB_ENV
       - run: node .github/versa-demo/check.mjs
+      - if: env.LIVE == 'true'
+        shell: bash
+        run: |
+          curl -fsSI https://versa.danielpro.dev/ | head -n 1
+          curl -fsS https://versa.danielpro.dev/ | grep -F 'src="/versa-tour.js'
       - if: always() && env.LIVE == 'false'
         run: |
           npm run build
           if ($LASTEXITCODE -ne 0) {exit 1}
-          git diff --stat -- dist/index.html
+          git diff --ignore-space-at-eol -- dist/index.html
+          git diff --ignore-space-at-eol --exit-code -- dist/versa-tour.js dist/versa-tour.css
+          if ($LASTEXITCODE -ne 0) {exit 1}
           npm test -- tests/a11y-shell.spec.ts tests/batch.spec.ts tests/suggest.spec.ts --workers=2 --reporter=line
       - if: env.LIVE == 'true'
         env:

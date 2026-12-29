@@ -16,9 +16,7 @@ page.on('response',r=>{if(r.request().resourceType()==='media')console.log('medi
 page.on('requestfailed', r=>{if(r.resourceType()==='media')console.log('request',new URL(r.url()).hostname,r.failure()?.errorText)})
 page.on('console',m=>{if(m.text().includes('Content Security Policy')) console.log('CSP',m.text().split('?')[0].slice(0,190))})
 async function shot(name){
-  const data=await page.screenshot({path:'preview-'+name+'.jpg',type:'jpeg',quality:82})
-  console.log('SHOT '+name)
-  for(const part of data.toString('base64').match(/.{1,6000}/g)) console.log('FRAME '+part)
+  await page.screenshot({path:'preview-'+name+'.jpg',type:'jpeg',quality:82})
 }
 try {
   if(live) {
@@ -77,6 +75,9 @@ try {
   assert(await film.evaluate(v=>v.paused&&!v.hasAttribute('src')))
   await page.locator('.tour-play').click()
   await wait(()=>document.querySelector('#versa-film').currentTime>.2)
+  await page.goto(base+'#demonstracao',{waitUntil:'domcontentloaded'})
+  await page.reload({waitUntil:'domcontentloaded'})
+  await wait(()=>document.querySelector('#versa-film').getBoundingClientRect().top<innerHeight)
   assert.deepEqual(errors,[])
   console.log('Reduced motion and manual playback OK')
 } catch(e) {
