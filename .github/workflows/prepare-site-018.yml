@@ -1,16 +1,20 @@
 name: Prepare Versa 0.1.8 website
 on:
-  workflow_dispatch:
+  pull_request:
+    types: [opened]
+    branches: [main]
+    paths: ['.github/workflows/prepare-site-018.yml']
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'danielcodemoz/versa'
+    if: github.event.pull_request.head.repo.full_name == 'danielcodemoz/versa' && github.head_ref == 'codex/build-018-final' && github.event.pull_request.base.sha == '4549c20c9077210565bfadba856ded7202d57eae'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: '4549c20c9077210565bfadba856ded7202d57eae'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -44,6 +48,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: '4549c20c9077210565bfadba856ded7202d57eae'
       - uses: actions/download-artifact@v4
         with:
           name: website
