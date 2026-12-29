@@ -11,10 +11,10 @@ let language: Language = localStorage.getItem('versa-language') === 'en' ? 'en' 
 let theme = localStorage.getItem('versa-theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 const phrase = (message: Phrase) => t(language, message)
 
-// SHA256SUMS.txt and the corresponding asset digests from the official v0.1.8 release.
+// SHA256SUMS.txt and the corresponding asset digests from the official v0.1.9 release.
 const publishedHashes: Partial<Record<string, string>> = {
-  'Versa-Setup-0.1.8.exe': '2e722c11730204f57b950d37e8f5e1709a17265817882df0957278e62dc1b73c',
-  'Versa-0.1.8-x64.msi': '881c0c31dabce9caba153a7a184663e965b6dce37f64c5596812e7f69a9e21d1',
+  'Versa-Setup-0.1.9.exe': '56e244dc32a916e52b92503e6b1b886afd8f42339d26cfd605e374975f62e587',
+  'Versa-0.1.9-x64.msi': 'b06f4a0c5bfd510637e6e0da317d11a4eb9f1125d6a5de313c3c9e6644d8e5d8',
 }
 const windowsChecksums = [exeName, `Versa-${version}-x64.msi`].flatMap(filename =>
   publishedHashes[filename] ? [{ filename, sha256: publishedHashes[filename] }] : [])
