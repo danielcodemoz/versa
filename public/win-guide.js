@@ -80,7 +80,7 @@ function drawGuide(ctx, t, brand, bg, accent) {
   c.restore();
 }
 
-  const [brand,bg,accent,domain,film] = ["Versa","#232239","#ffe14d","versa.danielpro.dev",""];
+  const [brand,bg,accent,domain,film] = ["Versa","#232239","#ffe14d","versa.danielpro.dev","https://framex.danielpro.dev/guides/versa-v1.mp4"];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const en = () => /^en/i.test(document.documentElement.lang);
   const t = (pt, eng) => en() ? eng : pt;
@@ -142,17 +142,17 @@ function drawGuide(ctx, t, brand, bg, accent) {
     const area=q('.dg-stage'), play=q('.dg-toggle'), bar=q('input');
     label(bar,t('Posição no guia','Guide position'));
     label(q('.dg-again'),t('Rever desde o início','Replay from start'));
-    const motion=document.createElement(film?'video':'canvas');
+    let motion=document.createElement('video');
     motion.width=1120;motion.height=630;
     motion.setAttribute('aria-hidden','true');
     area.append(motion);
-    let running=false,at=0,prev=0,raf=0,lastStep=-1,unavailable=false;
-    const duration=()=>film && Number.isFinite(motion.duration) && motion.duration>0?motion.duration:12;
+    let running=false,at=0,prev=0,raf=0,lastStep=-1,fallback=false, resume=false, loadingTimer;
+    const duration=()=>!fallback && Number.isFinite(motion.duration) && motion.duration>0?motion.duration:12;
     function render(){
-      if (!film) drawGuide(motion.getContext('2d'),at,brand,bg,accent);
+      if (fallback) drawGuide(motion.getContext('2d'),at,brand,bg,accent);
       const progress=at/duration();
       bar.value=Math.round(progress*1200);
-      const step=film && brand!=='FRAMEX'?Math.min(4,Math.floor(progress*5)):at<3?0:at<5.4?1:at<7.55?2:at<9.8?3:4;
+      const step=(!fallback && false)?Math.min(4,Math.floor(progress*5)):at<3?0:at<5.4?1:at<7.55?2:at<9.8?3:4;
       if(lastStep!==step){
         lastStep=step;
         q('.dg-caption span').textContent='0'+(step+1)+' / 05';
@@ -161,15 +161,15 @@ function drawGuide(ctx, t, brand, bg, accent) {
     }
     function tick(now){
       if(!running || !d.open)return;
-      at=film?motion.currentTime:(at+Math.min((now-prev)/1000,.15))%12;
+      at=!fallback?motion.currentTime:(at+Math.min((now-prev)/1000,.15))%12;
       prev=now;render();raf=requestAnimationFrame(tick);
     }
     function setPlay(active){
       cancelAnimationFrame(raf);
-      running=active && !unavailable && d.open;
+      running=active && d.open;
       play.textContent=running?'Ⅱ':'▶';
       label(play,running?t('Pausar guia','Pause guide'):t('Reproduzir guia','Play guide'));
-      if(film){
+      if(!fallback){
         if(!running)motion.pause();
         else motion.play().catch(()=>{if(d.open && motion.paused)setPlay(false)});
       }
@@ -177,35 +177,79 @@ function drawGuide(ctx, t, brand, bg, accent) {
     }
     function seek(pos){
       at=pos*duration();
-      if(film)motion.currentTime=at;
+      if(!fallback && motion.readyState>0)motion.currentTime=at;
       render();
     }
-    if(film){
-      motion.loop=true; motion.muted=true; motion.playsInline=true;
-      motion.addEventListener('error',()=>{
-        if(!d.open)return;
-        unavailable=true;setPlay(false);area.hidden=true;
-        q('.dg-controls').hidden=true;q('.dg-caption').hidden=true;q('details').open=true;
-      });
-      motion.src=stream();
+    // The animation remains available offline or if the MP4 cannot be decoded.
+    function useCanvas(){
+      if(!d.open || fallback)return;
+      clearTimeout(loadingTimer);
+      const keepPlaying=running;
+      const original=motion;
+      fallback=true;
+      original.pause();
+      original.removeAttribute('src');
+      original.load();
+      motion=document.createElement('canvas');
+      motion.width=1120;motion.height=630;
+      motion.setAttribute('aria-hidden','true');
+      area.replaceChildren(motion);
+      if(!motion.getContext('2d')){
+        setPlay(false);area.hidden=true;q('.dg-controls').hidden=true;
+        q('.dg-caption').hidden=true;q('details').open=true;return;
+      }
+      render();setPlay(keepPlaying);
     }
+    motion.loop=true; motion.muted=true; motion.playsInline=true;
+    motion.addEventListener('error',useCanvas,{once:true});
+    motion.addEventListener('loadeddata',()=>{
+      clearTimeout(loadingTimer);
+      if(!fallback && at>0 && motion.currentTime===0)motion.currentTime=at;
+    },{once:true});
+    loadingTimer=setTimeout(useCanvas,6500);
+    motion.src=stream();
     bar.addEventListener('input',()=>{setPlay(false);seek(+bar.value/1200)});
     play.onclick=()=>setPlay(!running);
     q('.dg-again').onclick=()=>{seek(0);setPlay(true)};
     q('.dg-x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
-    const hide=()=>{if(document.hidden)setPlay(false)};
+    const hide=()=>{
+      if(document.hidden){resume=running;setPlay(false)}
+      else if(resume){resume=false;setPlay(true)}
+    };
     document.addEventListener('visibilitychange',hide);
-    const stop=()=>{setPlay(false);document.removeEventListener('visibilitychange',hide);d.remove();popup=null;sync()};
+    const stop=()=>{clearTimeout(loadingTimer);setPlay(false);document.removeEventListener('visibilitychange',hide);d.remove();popup=null;sync()};
     d.addEventListener('close',()=>{
       stop();
       if(trigger.isConnected)trigger.focus({preventScroll:true});
     },{once:true});
     popup=d;
     document.body.append(d);
-    try{d.showModal();sync();render();setPlay(!reduced.matches)}
+    try{d.showModal();sync();render();resume=document.hidden && !reduced.matches;setPlay(!reduced.matches && !document.hidden)}
     catch{stop()}
   }
+  // Offer the same guide before a download, or again after dismissing the browser notice.
+  const selector=".release-actions";
+  function attach(){
+    const ref=document.querySelector(selector);
+    if(!ref)return;
+    let button=document.getElementById('dp-show-guide');
+    if(!button){
+      button=document.createElement('button');
+      button.id='dp-show-guide';button.type='button';
+      button.setAttribute('aria-haspopup','dialog');
+      button.style.cssText='display:flex;align-items:center;gap:9px;justify-content:center;width:fit-content;max-width:100%;min-height:42px;box-sizing:border-box;margin:16px auto;padding:9px 17px;color:#ffe14d;background:#232239;border:1px solid currentColor;border-radius:24px;font:600 15px/1.4 Segoe UI,sans-serif;cursor:pointer;letter-spacing:normal';
+      button.addEventListener('click',()=>openGuide(button,''));
+      ref.after(button);
+    }
+    const title=t('Ver guia do Windows','Watch Windows guide');
+    if(button.textContent!=='▶  '+title)button.textContent='▶  '+title;
+  }
+  attach();
+  const root=document.querySelector('#app, #download-app');
+  if(root)new MutationObserver(attach).observe(root,{childList:true,subtree:true});
+  new MutationObserver(attach).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
   // Observe a normal click without cancelling, replacing or reissuing its download.
   document.addEventListener('click',event=>{
     if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented)return;
@@ -216,6 +260,10 @@ function drawGuide(ctx, t, brand, bg, accent) {
     if(!/\.(?:exe|msi)$/i.test(url.pathname) && !/-windows-x64\.zip$/i.test(url.pathname))return;
     let file=url.pathname.split('/').pop();
     try{file=decodeURIComponent(file)}catch{return}
+    // Preserve this page if the browser replaces a navigation with a download warning.
+    if (!a.hasAttribute("download") || url.origin!==location.origin) {
+      a.target="_blank"; a.relList.add("noopener","noreferrer");
+    }
     openGuide(a,file);
-  });
+  },true);
 })();
