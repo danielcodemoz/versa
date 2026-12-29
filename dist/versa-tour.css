@@ -1,0 +1,70 @@
+.hero-bottom .tour-jump{gap:7px;color:var(--ink);font-weight:600}
+.tour-jump svg{width:17px;height:17px;fill:currentColor}
+#demonstracao{border-block:2px solid var(--ink);background:var(--surface)}
+#demonstracao .tour-layout{
+  display:grid;grid-template-columns:minmax(295px,31%) minmax(0,1fr);
+  align-items:center;gap:clamp(26px,5vw,78px);padding-block:clamp(50px,6.3vw,92px)
+}
+#demonstracao .tour-note{
+  font:400 1.55rem/1.1 var(--brush);color:var(--red);display:inline-block;
+  margin:0 0 10px 2px;transform:rotate(-4deg)
+}
+.tour-note::after{content:'';display:block;height:6px;border-top:2px solid currentColor;border-radius:50%;transform:rotate(-2deg)}
+#demonstracao h2{font-size:clamp(2.7rem,4.7vw,4.25rem);line-height:.97;max-width:9ch;text-wrap:balance}
+.tour-chapters{display:grid;gap:9px;margin-top:28px}
+.tour-chapters button{
+  display:flex;align-items:center;text-align:left;gap:13px;padding:12px;
+  font:750 clamp(.9rem,1.23vw,1.04rem)/1.25 var(--body);color:var(--ink);border-radius:7px;
+  border:1.5px solid transparent;background:transparent
+}
+.tour-chapters b,.tour-chapters small{font:400 .8rem var(--mono)}
+.tour-chapters small{margin-left:auto}
+.tour-chapters button:hover{border-color:var(--ink)}
+.tour-chapters button[aria-current]{
+  background:var(--marker);border-color:#1a1a2e;color:#1a1a2e;box-shadow:3px 3px 0 var(--heavy)
+}
+.tour-player{
+  min-width:0;position:relative;border:2px solid var(--ink);
+  background:#1a1a2e;border-radius:12px;box-shadow:7px 7px 0 var(--heavy);color:#fffdf4
+}
+.tour-player:not(:fullscreen)::before{
+  content:'';position:absolute;top:-15px;right:24%;width:104px;height:30px;
+  background:repeating-linear-gradient(95deg,#ffffff25 0 4px,transparent 4px 7px),var(--tape);
+  opacity:.91;transform:rotate(6deg);clip-path:polygon(0 0,100% 0,97% 26%,100% 45%,97% 67%,100% 100%,0 100%,3% 76%,0 48%,3% 20%);
+  pointer-events:none
+}
+.tour-player video{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;cursor:pointer;border-radius:9px 9px 0 0}
+.tour-controls{display:flex;align-items:center;gap:10px;padding:2px 6px;font:400 .78rem var(--mono)}
+.tour-controls button{width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:inherit}
+.tour-controls button:hover{color:#ffe14d}
+.tour-controls svg{width:19px;height:19px}
+.tour-play svg{fill:currentColor}
+.tour-full svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.tour-controls input{
+  flex:1;min-width:25px;width:0;height:32px;cursor:pointer;appearance:none;margin:0;
+  background:linear-gradient(to right,#ffe14d var(--pos,0%),#737181 var(--pos,0%)) left center / 100% 4px no-repeat
+}
+.tour-controls input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:#ffe14d;border-radius:50%}
+.tour-controls input::-moz-range-thumb{width:14px;height:14px;background:#ffe14d;border:0;border-radius:50%}
+.tour-controls :focus-visible{outline:2px solid #ffe14d;outline-offset:-2px}
+.tour-player:fullscreen{display:flex;flex-direction:column;justify-content:center;border:none;border-radius:0;background:#10101b}
+.tour-player:fullscreen video{height:calc(100% - 46px);min-height:0;border-radius:0}
+@media(max-width:960px){
+  #demonstracao .tour-layout{grid-template-columns:1fr;gap:24px;max-width:730px}
+  .tour-copy{display:contents}
+  #demonstracao .tour-note{display:none}
+  #demonstracao h2{max-width:none;font-size:clamp(2rem,7vw,3.6rem)}
+  .tour-chapters{grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+}
+@media(max-width:610px){
+  .hero-bottom{flex-wrap:wrap;column-gap:14px;row-gap:3px}
+  .hero-bottom>span{width:100%}
+  .tour-player{box-shadow:4px 4px 0 var(--heavy)}
+  .tour-player:not(:fullscreen)::before{width:60px;height:20px;top:-12px}
+  .tour-controls{padding:0 3px;gap:5px;font-size:.7rem}
+  .tour-controls button{width:32px}
+  .tour-chapters{gap:6px}
+  .tour-chapters button{padding:9px 5px;gap:6px;min-height:46px;font-size:.82rem}
+  .tour-chapters b{font-size:.69rem}
+  .tour-chapters small{display:none}
+}

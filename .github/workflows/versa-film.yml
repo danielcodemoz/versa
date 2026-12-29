@@ -1,0 +1,34 @@
+name: Record Versa demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  film:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [pt,en]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm install --prefix capture --no-save @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
+      - shell: bash
+        run: |
+          cp .github/versa-demo/record.mjs record.mjs
+          node record.mjs ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: versa-film-${{ matrix.lang }}
+          path: |
+            versa-*.mp4
+            versa-*.webp
+            tour-review.jpg
+          retention-days: 5

@@ -1,0 +1,52 @@
+name: Versa tour
+on:
+  push:
+    branches: [codex/versa-demo-loop]
+  pull_request:
+    branches: [main]
+    paths: ['public/versa-tour.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      LIVE: ${{ github.event_name != 'push' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - shell: pwsh
+        run: |
+          "CHROMIUM_PATH=$([Environment]::GetFolderPath('ProgramFilesX86'))\Microsoft\Edge\Application\msedge.exe" >> $env:GITHUB_ENV
+      - run: node .github/versa-demo/check.mjs
+      - if: env.LIVE == 'true'
+        shell: bash
+        run: |
+          curl -fsSI https://versa.danielpro.dev/ | head -n 1
+          curl -fsS https://versa.danielpro.dev/ | grep -F 'src="/versa-tour.js'
+      - if: always() && env.LIVE == 'false'
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) {exit 1}
+          git diff --ignore-space-at-eol -- dist/index.html
+          git diff --ignore-space-at-eol --exit-code -- dist/versa-tour.js dist/versa-tour.css
+          if ($LASTEXITCODE -ne 0) {exit 1}
+          npm test -- tests/a11y-shell.spec.ts tests/batch.spec.ts tests/suggest.spec.ts --workers=2 --reporter=line
+      - if: env.LIVE == 'true'
+        env:
+          VERSA_DEPLOYMENT_URL: https://versa.danielpro.dev
+          VERSA_EXPECT_INSTALLER: '1'
+        run: npm test -- tests/deployment.spec.ts --grep "published worker|published editor opens|Windows release" --reporter=line
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: versa-preview
+          path: preview-*.jpg
+          retention-days: 3
