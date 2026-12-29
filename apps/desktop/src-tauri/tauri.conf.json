@@ -61,7 +61,7 @@
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
-        "sidebarImage": "installer/sidebar.bmp",
+        "sidebarImage": "installer/sidebar-hd.bmp",
         "headerImage": "installer/header.bmp",
         "uninstallerHeaderImage": "installer/header.bmp",
         "languages": ["Portuguese", "English"],
