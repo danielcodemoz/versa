@@ -1,6 +1,16 @@
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
+    $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+    $generator = Join-Path $env:TEMP ("VersaCover-" + [Guid]::NewGuid().ToString("N") + ".exe")
+    try {
+        & $compiler /nologo /r:System.Drawing.dll /out:$generator VersaCover.cs
+        if ($LASTEXITCODE) {throw 'Cover compilation failed'}
+        & $generator "$PSScriptRoot\sidebar-hd.bmp"
+        if ($LASTEXITCODE) {throw 'Cover rendering failed'}
+    } finally {
+        if (Test-Path -LiteralPath $generator) {Remove-Item -LiteralPath $generator}
+    }
     $vs=Get-ChildItem "$env:ProgramFiles\Microsoft Visual Studio\*\*\VC\Tools\MSVC\*" -Directory |
         Where-Object { Test-Path "$_\bin\Hostx64\x64\cl.exe" } | Sort-Object Name -Descending | Select-Object -First 1
     $kits=[Environment]::GetFolderPath('ProgramFilesX86')+'\Windows Kits\10'
