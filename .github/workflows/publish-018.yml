@@ -31,8 +31,9 @@ jobs:
           sha256sum --check expected
           gh api "repos/$repo/contents/releases/windows-0.1.8.md?ref=$commit" --jq .content | base64 --decode > notes.md
           test -s notes.md
+          gh api "repos/$repo/compare/$commit...$GITHUB_SHA" | jq -e '.status=="ahead" and (.files|length)<20 and all(.files[]; (.filename|startswith(".github/workflows/")))' > /dev/null
           gh release create v0.1.8 Versa-Setup-0.1.8.exe Versa-0.1.8-x64.msi SHA256SUMS.txt \
-            --repo "$repo" --target "$commit" --title "Versa v0.1.8" --notes-file notes.md --latest
+            --repo "$repo" --target "$GITHUB_SHA" --title "Versa v0.1.8" --notes-file notes.md --latest
           mkdir downloaded
           gh release download v0.1.8 -R "$repo" -D downloaded
           cd downloaded
