@@ -64,17 +64,32 @@ try{
   await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
   await page.goto(url);await el('.wheel-centre').waitFor();
   const pdf=await worksheet();
+  // Keep the working wheel intact. Put the instructional titles in the marketing column only.
+  await page.addStyleTag({content:'.hero-grid{padding-block:14px!important;min-height:790px}.hero-bottom{display:none}.hero{justify-content:flex-start}.lab{align-self:center}.wheel{width:390px}.hero-copy .step{font:400 36px var(--brush);color:var(--red);display:block;margin-bottom:23px;transform:rotate(-3deg)}.hero-copy .verb{display:block;font:800 74px/.99 var(--display);letter-spacing:-.055em}.hero-copy mark{line-height:1.25;display:inline-block;transform:rotate(-2deg);background:var(--marker);color:#1a1a2e;padding:0 14px 5px 8px}.hero-copy .explain{font:580 26px/1.24 var(--body);display:block;margin-top:23px;max-width:450px}'});
+  async function caption(t,n,title,mark,sub){
+    await page.locator('.hero-copy').evaluate((area,[number,title,mark,sub])=>{
+      area.innerHTML='<span class="step"></span><strong class="verb"></strong><strong class="verb"><mark></mark></strong><span class="explain"></span>';
+      area.querySelector('.step').textContent=number;
+      area.querySelector('.verb').textContent=title;
+      area.querySelector('mark').textContent=mark;
+      area.querySelector('.explain').textContent=sub;
+    },[n,title,mark,sub]);await shot(t);
+  }
   const files=[1,2].map(n=>({name:(pt?'Ficha-':'Sheet-')+n+'.pdf',mimeType:'application/pdf',buffer:pdf}));
   point(0,554,656);point(.53,554,656);
   await shot(0);
+  await caption(1.05,'01 / 04',pt?'Escolhe':'Choose',pt?'um PDF.':'a PDF.',pt?'Podes começar com a ficha de exemplo.':'Try the sample worksheet.');
   await hit(1.68,'[data-example]');
   await el('[data-suggest]').waitFor();await shot(2.15);
+  await caption(3.03,'02 / 04',pt?'Extrai':'Extract',pt?'o texto.':'the text.',pt?'Na roda, escolhe PDF e depois «Para texto».':'On the wheel, choose PDF, then the text option.');
   await hit(3.47,'.wheel-buttons [data-slice=pdf]');
   await hit(5.23,'.wheel-buttons [data-slice=pdf-text]');
   await el('.wheel-message a[download]').waitFor();await shot(5.75);
+  await caption(5.95,'02 / 04',pt?'Guarda':'Save',pt?'o resultado.':'the result.',pt?'O texto já está pronto para descarregar.':'Your text file is ready to download.');
   await save(7.25,'.wheel-message a[download]','.txt');
   await hit(8.27,'[data-reset]');
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await caption(8.79,'03 / 04',pt?'Duas fichas,':'Two files,',pt?'um ZIP.':'one ZIP.',pt?'Roda os dois PDFs de uma só vez.':'Rotate both PDFs in one go.');
   await hit(9.47,'[data-pick]',async b=>{
     const chooser=page.waitForEvent('filechooser');
     await b.click();await (await chooser).setFiles(files);
@@ -86,11 +101,14 @@ try{
   await save(14.58,'.wheel-message a[download]','.zip');
   await hit(15.42,'[data-reset]');
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await shot(15.83);
+  await caption(15.97,'04 / 04',pt?'Carimba':'Stamp',pt?'a ficha.':'the sheet.',pt?'Abre o editor e guarda uma cópia.':'Open the editor and save a copy.');
   await hit(16.75,'.nav-editor');
   await el('input[data-open]').setInputFiles(files[0]);
   await el('[data-thumbs] img').waitFor();
   await shot(17.38);
   await hit(18.92,'[data-stamp]',async b=>b.selectOption('approved'));
+  await page.locator('[data-wrap]').evaluate(e=>e.scrollIntoView({block:'end',behavior:'instant'}));
+  await shot(19.33);
   await hit(20.15,'[data-sheet]',async b=>{
     const r=await b.boundingBox();
     await b.click({position:{x:r.width*.66,y:r.height*.77}});
@@ -105,11 +123,7 @@ try{
   console.log('Captured',frames.length,lang);
 }finally{await browser.close();await new Promise(done=>server.httpServer.close(done))}
 const camera=[
-  [0,1,0,0],[.62,1,0,0],[1.6,1.36,360,188],[2.8,1.36,360,188],
-  [3.45,1.26,278,82],[5.33,1.26,278,82],[6.23,1.65,551,346],[7.42,1.65,551,346],
-  [8.33,1.08,100,55],[9.68,1.19,199,135],[11.4,1.28,304,70],[12.69,1.28,304,70],
-  [13.65,1.56,503,309],[14.86,1.56,503,309],[15.88,1,0,0],[18.96,1,0,0],
-  [20.06,1.26,245,179],[21.24,1.26,245,179],[22.07,1,0,0]
+ [0,1,0,0],[19.12,1,0,0],[20.08,1.225,213,160],[21.37,1.225,213,160],[22,1,0,0]
 ];
 function interpolate(track,t){
   let i=0;
@@ -121,7 +135,7 @@ function interpolate(track,t){
 const out='versa-'+lang+'.mp4';
 const ff=spawn('./capture/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe',[
   '-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x800','-r','30','-i','pipe:0',
-  '-an','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out
+  '-an','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',out
 ],{stdio:['pipe','inherit','inherit']});
 const done=once(ff,'close');
 const canvas=createCanvas(1280,800),ctx=canvas.getContext('2d');
@@ -141,8 +155,8 @@ for(let f=0;f<786;f++){
   ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fillStyle='#ffce1e99';ctx.fill();
   ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fillStyle='#c63518';ctx.fill();
   ctx.strokeStyle='white';ctx.lineWidth=2.3;ctx.stroke();ctx.restore();
-  if(f===124)writeFileSync('versa-'+lang+'.webp',canvas.toBuffer('image/webp',91));
-  if([0,80,142,203,249,318,385,444,525,604,647,735].includes(f)){
+  if(f===138)writeFileSync('versa-'+lang+'.webp',canvas.toBuffer('image/webp',91));
+  if([0,80,142,203,249,318,385,444,525,604,632,735].includes(f)){
     review.drawImage(canvas,k%3*480,Math.floor(k/3)*300,480,300);k++;
   }
   if(!ff.stdin.write(canvas.data()))await once(ff.stdin,'drain');
