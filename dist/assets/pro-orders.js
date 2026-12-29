@@ -78,13 +78,13 @@ const purchase = () => {
   }
   const ready = bank ? transfer : url || (enabled && !offer.checkout)
   return `<div class="vp-total"><span>${label} · ${phrase(['12 meses','12 months'])}</span><b>${money(plan.price)}</b></div>
-    <p>${phrase(['Pagamento único, sem débito automático. A licença começa quando confirmamos o pagamento e é enviada por e-mail.', 'One payment, no automatic debit. Your licence starts when we confirm payment and is delivered by email.'])}</p>
+    <p>${phrase(['Pagamento único com renovação manual. Confirmamos o pagamento e enviamos a chave por e-mail.', 'One payment with manual renewal. We verify payment and email your key.'])}</p>
     ${!ready ? `<a class="vp-action" href="${mail(false)}">${bank ? phrase(['Pedir dados do BCI','Request BCI details']) : phrase(['Pedir instruções M-Pesa','Request M-Pesa details'])} ${icon('arrow',19)}</a>
       <p>${phrase(['Aguarda as instruções antes de pagar.','Wait for instructions before paying.'])}</p>` :
     bank ? `<p>BCI · <strong data-beneficiary></strong></p><code>${payment.bci.nib}</code>
       <button class="vp-plain" type="button" data-copy>${phrase(['Copiar NIB','Copy NIB'])}</button>` :
     url ? `<a class="vp-action" href="${url}" rel="noreferrer">${phrase(['Pagar na EscalePay','Pay on EscalePay'])} ${icon('arrow',19)}</a>` :
-    `<div class="vp-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 29 29" class="qr" role="img" aria-label="QR M-Pesa"><path fill="#fff" d="M-2 -2h29v29h-29z"/><path class="qrline" stroke="#111" d="M2 2.5h7m2 0h4m1 0h7m-21 1h1m5 0h1m4 0h1m2 0h1m5 0h1m-21 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-21 1h1m1 0h3m1 0h1m4 0h1m2 0h1m1 0h3m1 0h1m-21 1h1m1 0h3m1 0h1m1 0h2m4 0h1m1 0h3m1 0h1m-21 1h1m5 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-21 1h7m1 0h1m1 0h1m1 0h1m1 0h7m-12 1h2m-10 1h1m2 0h1m1 0h1m1 0h1m2 0h3m1 0h2m1 0h1m-16 1h1m4 0h2m2 0h2m2 0h1m1 0h2m-19 1h11m3 0h2m3 0h1m-21 1h1m2 0h2m2 0h3m1 0h2m2 0h2m1 0h1m-19 1h5m1 0h4m1 0h1m1 0h1m1 0h1m1 0h4m-13 1h2m1 0h1m1 0h3m2 0h1m-19 1h7m2 0h1m3 0h8m-21 1h1m5 0h1m4 0h1m4 0h1m3 0h1m-21 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h2m1 0h1m-21 1h1m1 0h3m1 0h1m5 0h5m2 0h2m-21 1h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m-19 1h1m5 0h1m1 0h1m1 0h3m4 0h1m2 0h1m-21 1h7m2 0h1m1 0h1m1 0h3m2 0h3"/></svg><p>${phrase(['Lê o QR na aplicação M-Pesa, confirma o destinatário e introduz o valor de ','Scan in the M-Pesa app, check the recipient and enter '])}<strong>${money(plan.price)}</strong>.</p></div>`}
+    `<div class="vp-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 29 29" class="qr" role="img" aria-label="QR M-Pesa"><path fill="#fff" d="M-2 -2h29v29h-29z"/><path class="qrline" stroke="#111" d="M2 2.5h7m2 0h4m1 0h7m-21 1h1m5 0h1m4 0h1m2 0h1m5 0h1m-21 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-21 1h1m1 0h3m1 0h1m4 0h1m2 0h1m1 0h3m1 0h1m-21 1h1m1 0h3m1 0h1m1 0h2m4 0h1m1 0h3m1 0h1m-21 1h1m5 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-21 1h7m1 0h1m1 0h1m1 0h1m1 0h7m-12 1h2m-10 1h1m2 0h1m1 0h1m1 0h1m2 0h3m1 0h2m1 0h1m-16 1h1m4 0h2m2 0h2m2 0h1m1 0h2m-19 1h11m3 0h2m3 0h1m-21 1h1m2 0h2m2 0h3m1 0h2m2 0h2m1 0h1m-19 1h5m1 0h4m1 0h1m1 0h1m1 0h1m1 0h4m-13 1h2m1 0h1m1 0h3m2 0h1m-19 1h7m2 0h1m3 0h8m-21 1h1m5 0h1m4 0h1m4 0h1m3 0h1m-21 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h2m1 0h1m-21 1h1m1 0h3m1 0h1m5 0h5m2 0h2m-21 1h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m-19 1h1m5 0h1m1 0h1m1 0h3m4 0h1m2 0h1m-21 1h7m2 0h1m1 0h1m1 0h3m2 0h3"/></svg><p>${phrase(['Lê o QR no M-Pesa. Confirma o nome do destinatário e paga ','Scan in the M-Pesa app, check the recipient and enter '])}<strong>${money(plan.price)}</strong>.</p></div>`}
     <a class="${ready && !url?'vp-action':'vp-free'}" href="${mail(true)}">${phrase(['Já paguei · enviar referência','Already paid · send reference'])}</a>
     <small>${phrase(['Envia só o nome e a referência. Nunca envies o PIN.','Send only your name and payment reference. Never send your PIN.'])} ${payment.contact}</small>`
 }
@@ -112,6 +112,7 @@ function render() {
     <section class="vp-intro">
       <a class="text-link release-back" href="${home}#roda">${icon('arrow',16)} ${phrase(['Voltar à roda','Back to the wheel'])}</a>
       <h1>Versa <span>Pro</span></h1>
+      <a class="vp-free" href="#activar">${phrase(['Já tenho uma chave','I have a key'])} ↓</a><br><br>
       <p>${phrase(['Converte vários ficheiros de uma só vez no Versa Web. Os ficheiros ficam no teu computador.','Convert several files at once in Versa Web. Your files stay on your computer.'])}</p>
       <svg viewBox="0 0 386 180" class="vp-art" aria-hidden="true" fill="none" stroke="#1a1a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   <path d="M21 148H362" stroke="currentColor" stroke-dasharray="2 9"/>
@@ -143,9 +144,9 @@ function render() {
     </section>
     <section class="vp-activate" id="activar">
       <h2>${phrase(['Já tens uma chave?', 'Already have a key?'])}</h2>
-      <p class="vp-note">${phrase(['Activa no Versa Web. Cada perfil de navegador ocupa um lugar. A validação precisa de Internet. Os ficheiros são processados localmente.', 'Activate in Versa Web. Each browser profile uses one seat. Verification requires Internet access. Files are processed locally.'])}</p>
+      <p class="vp-note">${phrase(['Cada perfil de navegador ocupa um lugar no Versa Web. A validação precisa de Internet. Os ficheiros são processados localmente.', 'Activate in Versa Web. Each browser profile uses one seat. Verification requires Internet access. Files are processed locally.'])}</p>
       <form class="pro-form" novalidate>
-        <label>${phrase(['Chave Pro', 'Pro key'])} <input type="password" name="key" maxlength="512" autocomplete="off" spellcheck="false" placeholder="VERSA1.…"></label>
+        <label>${phrase(['Chave Pro', 'Pro key'])} <input type="password" name="key" maxlength="512" autocomplete="off" spellcheck="false" placeholder="${phrase(['Cola a chave recebida por e-mail','Paste the key from your email'])}"></label>
         <button class="button" type="submit" ${busy ? "disabled":""}>${phrase(['Activar', 'Activate'])}</button>
         ${current?.ok ? `<button class="button button-secondary" type="button" data-remove>${phrase(['Esquecer chave', 'Forget key'])}</button>` : ''}
       </form>
