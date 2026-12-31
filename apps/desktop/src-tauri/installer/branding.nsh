@@ -50,21 +50,63 @@ UninstallCaption "$(VersaUninstallerCaption)"
 ; Classic context menu in Windows 10 and "Show more options" in Windows 11.
 !define VERSA_CLSID "{294A6307-6339-4DB7-9B86-263637D246E9}"
 !define VERSA_SHELL_FILE "${__FILEDIR__}\VersaMenu.dll"
+; Explorer can keep InprocServer32 mapped. Never write through its
+; loaded path. A repair install also needs a new filename.
+!macro VersaCleanMenus KEEP
+  Push $R3
+  StrCpy $R3 0
+  versa_clean_next:
+    StrCmp "VersaMenu.dp$R3.dll" "${KEEP}" versa_clean_skip
+    Delete "$INSTDIR\VersaMenu.dp$R3.dll"
+  versa_clean_skip:
+    IntOp $R3 $R3 + 1
+    IntCmp $R3 64 versa_clean_done versa_clean_next versa_clean_done
+  versa_clean_done:
+  Delete "$INSTDIR\VersaMenu.dll"
+  ; Locked copies are no longer registered. Retry cleanup next install.
+  ClearErrors
+  Pop $R3
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
   SetRegView 64
   SetOutPath "$INSTDIR"
-  File "/oname=VersaMenu.dll" "${VERSA_SHELL_FILE}"
-  WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "" "$INSTDIR\VersaMenu.dll"
-  WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "ThreadingModel" "Apartment"
-  WriteRegStr HKCU "Software\Classes\*\shellex\ContextMenuHandlers\Versa" "" "${VERSA_CLSID}"
-  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
-  SetRegView lastused
+  Push $R0
+  Push $R1
+  StrCpy $R0 0
+  versa_next_slot:
+    StrCpy $R1 "VersaMenu.dp$R0.dll"
+    IfFileExists "$INSTDIR\$R1" 0 versa_extract
+    IntOp $R0 $R0 + 1
+    IntCmp $R0 64 versa_fail versa_next_slot versa_fail
+  versa_extract:
+    ClearErrors
+    File "/oname=$R1" "${VERSA_SHELL_FILE}"
+    IfErrors versa_fail
+    IfFileExists "$INSTDIR\$R1" 0 versa_fail
+    WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "ThreadingModel" "Apartment"
+    WriteRegStr HKCU "Software\Classes\CLSID\${VERSA_CLSID}\InprocServer32" "" "$INSTDIR\$R1"
+    WriteRegStr HKCU "Software\Classes\*\shellex\ContextMenuHandlers\Versa" "" "${VERSA_CLSID}"
+    IfErrors versa_fail
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+    !insertmacro VersaCleanMenus "$R1"
+    Pop $R1
+    Pop $R0
+    SetRegView lastused
+    Goto versa_complete
+  versa_fail:
+    Pop $R1
+    Pop $R0
+    SetRegView lastused
+    SetErrorLevel 1
+    Abort "Versa Menu: close Explorer windows and retry the installation."
+  versa_complete:
 !macroend
 !macro NSIS_HOOK_PREUNINSTALL
   SetRegView 64
   DeleteRegKey HKCU "Software\Classes\*\shellex\ContextMenuHandlers\Versa"
   DeleteRegKey HKCU "Software\Classes\CLSID\${VERSA_CLSID}"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
-  Delete /REBOOTOK "$INSTDIR\VersaMenu.dll"
+  !insertmacro VersaCleanMenus ""
   SetRegView lastused
 !macroend

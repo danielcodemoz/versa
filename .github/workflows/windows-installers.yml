@@ -77,6 +77,10 @@ jobs:
           Get-ChildItem $output -File | Sort-Object Name | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
           } | Set-Content -Path "$output/SHA256SUMS.txt" -Encoding ascii
+      - name: Validate locked Explorer extension replacement
+        if: steps.packaging.outputs.changed == 'true'
+        shell: pwsh
+        run: ./apps/desktop/src-tauri/installer/test-menu-upgrade.ps1
       - name: Test per-user Explorer menu on clean Windows runner
         if: steps.packaging.outputs.changed == 'true'
         shell: pwsh
