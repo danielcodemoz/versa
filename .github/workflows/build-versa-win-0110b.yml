@@ -1,0 +1,93 @@
+name: Package versa 0.1.10
+on:
+  push:
+    branches: [codex/build-versa-win-0110b]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc
+      - run: npm ci
+      - name: Test Windows app
+        run: cargo +stable test --locked --target x86_64-pc-windows-msvc --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Build NSIS and MSI
+
+        run: npm run desktop:build -- --target x86_64-pc-windows-msvc --bundles nsis,msi --ci
+      - name: Name and verify installers
+
+        shell: pwsh
+        run: |
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $root = 'apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle'
+          $output = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/versa-installers" -Force
+          $exe = Get-ChildItem "$root/nsis/*.exe" -File | Select-Object -First 1
+          $msi = Get-ChildItem "$root/msi/*.msi" -File | Select-Object -First 1
+          if (-not $exe -or -not $msi) { throw 'One or both installers are missing' }
+          Copy-Item $exe.FullName "$output/Versa-Setup-$version.exe"
+          Copy-Item $msi.FullName "$output/Versa-$version-x64.msi"
+          Get-ChildItem $output -File | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Path "$output/SHA256SUMS.txt" -Encoding ascii
+      - name: Validate locked Explorer extension replacement
+
+        shell: pwsh
+        run: ./apps/desktop/src-tauri/installer/test-menu-upgrade.ps1
+      - name: Test per-user Explorer menu on clean Windows runner
+
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-ChildItem "$env:RUNNER_TEMP/versa-installers/*.exe" | Select-Object -First 1
+          $class = 'HKCU:\Software\Classes\CLSID\{294A6307-6339-4DB7-9B86-263637D246E9}\InprocServer32'
+          $handler = 'HKCU:\Software\Classes\*\shellex\ContextMenuHandlers\Versa'
+          if (Test-Path -LiteralPath $class) { throw 'Expected clean runner' }
+          $process = Start-Process -WindowStyle Hidden -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'NSIS install failed' }
+          $dll = (Get-Item -LiteralPath $class).GetValue('')
+          if (!(Test-Path -LiteralPath $handler) -or !(Test-Path -LiteralPath $dll)) { throw 'Explorer handler missing' }
+          $folder = Split-Path $dll
+          if (!(Test-Path -LiteralPath "$folder/versa-desktop.exe")) { throw 'Target executable missing' }
+          $process = Start-Process -WindowStyle Hidden -FilePath "$folder/uninstall.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or (Test-Path -LiteralPath $handler) -or (Test-Path -LiteralPath $class)) { throw 'Handler was not removed' }
+      - uses: actions/upload-artifact@v4
+
+        with:
+          name: versa-windows-x64
+          path: ${{ runner.temp }}/versa-installers/
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: versa-windows-x64
+          path: installers
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd installers
+          sha256sum -c SHA256SUMS.txt
+          version="0.1.10"
+          gh release create "v0.1.10" \
+            "Versa-Setup-$version.exe" "Versa-$version-x64.msi" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target 832409f0d0070b3bdd199ded263fa01dfff189aa --notes "Actualização do menu do Explorador mesmo com a extensão anterior em uso." --title "Versa v0.1.10" --latest
+
